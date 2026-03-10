@@ -1,23 +1,32 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { signInWithEmailAndPassword } from 'firebase/auth';
+import { auth } from '../../lib/firebase';
 
 export default function Login() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
+    const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
 
-    const handleSubmit = (e: FormEvent) => {
+    const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
         setError('');
+        setLoading(true);
 
-        // Simple authentication - in production, use proper backend authentication
-        if (email === 'admin@midlandgroup.com' && password === 'admin123') {
-            localStorage.setItem('isAuthenticated', 'true');
-            localStorage.setItem('userEmail', email);
+        try {
+            await signInWithEmailAndPassword(auth, email, password);
             navigate('/cms/dashboard');
-        } else {
-            setError('Email atau password salah');
+        } catch (err: any) {
+            console.error('Login error:', err);
+            if (err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
+                setError('Email atau password salah');
+            } else {
+                setError('Terjadi kesalahan saat masuk. Silakan coba lagi.');
+            }
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -75,18 +84,12 @@ export default function Login() {
 
                         <button
                             type="submit"
-                            className="w-full bg-linear-to-r from-emerald-600 to-teal-600 text-white py-3 rounded-lg font-semibold hover:shadow-lg transition-shadow"
+                            disabled={loading}
+                            className={`w-full bg-linear-to-r from-emerald-600 to-teal-600 text-white py-3 rounded-lg font-semibold hover:shadow-lg transition-shadow ${loading ? 'opacity-70 cursor-not-allowed' : ''}`}
                         >
-                            Masuk
+                            {loading ? 'Masuk...' : 'Masuk'}
                         </button>
                     </form>
-
-                    {/* Demo Credentials */}
-                    <div className="mt-6 p-4 bg-gray-50 rounded-lg">
-                        <p className="text-xs text-gray-600 mb-2">Demo Credentials:</p>
-                        <p className="text-xs text-gray-700">Email: admin@midlandgroup.com</p>
-                        <p className="text-xs text-gray-700">Password: admin123</p>
-                    </div>
                 </div>
 
                 {/* Back to Website */}

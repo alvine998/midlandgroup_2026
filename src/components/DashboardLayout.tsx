@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { signOut } from 'firebase/auth';
+import { LayoutDashboard, Newspaper, Building2, Settings, ChevronLeft, ChevronRight, LogOut } from 'lucide-react';
+import { auth } from '../lib/firebase';
+import { useAuth } from '../contexts/AuthContext';
 
 interface DashboardLayoutProps {
     children: ReactNode;
@@ -10,19 +14,22 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     const [sidebarOpen, setSidebarOpen] = useState(true);
     const navigate = useNavigate();
     const location = useLocation();
-    const userEmail = localStorage.getItem('userEmail');
+    const { currentUser } = useAuth();
 
-    const handleLogout = () => {
-        localStorage.removeItem('isAuthenticated');
-        localStorage.removeItem('userEmail');
-        navigate('/cms/login');
+    const handleLogout = async () => {
+        try {
+            await signOut(auth);
+            navigate('/cms/login');
+        } catch (error) {
+            console.error('Logout error:', error);
+        }
     };
 
     const menuItems = [
-        { path: '/cms/dashboard', icon: '📊', label: 'Dashboard' },
-        { path: '/cms/berita', icon: '📰', label: 'Berita' },
-        { path: '/cms/projects', icon: '🏢', label: 'Proyek' },
-        { path: '/cms/settings', icon: '⚙️', label: 'Pengaturan' },
+        { path: '/cms/dashboard', icon: <LayoutDashboard size={20} />, label: 'Dashboard' },
+        { path: '/cms/berita', icon: <Newspaper size={20} />, label: 'Berita' },
+        { path: '/cms/projects', icon: <Building2 size={20} />, label: 'Proyek' },
+        { path: '/cms/settings', icon: <Settings size={20} />, label: 'Pengaturan' },
     ];
 
     return (
@@ -47,7 +54,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                                 : 'text-gray-300 hover:bg-gray-800'
                                 }`}
                         >
-                            <span className="text-xl">{item.icon}</span>
+                            <span className={`${sidebarOpen ? '' : 'mx-auto'}`}>{item.icon}</span>
                             {sidebarOpen && <span>{item.label}</span>}
                         </Link>
                     ))}
@@ -56,9 +63,9 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                 {/* Toggle Button */}
                 <button
                     onClick={() => setSidebarOpen(!sidebarOpen)}
-                    className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-gray-800 hover:bg-gray-700 p-2 rounded-lg"
+                    className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-gray-800 hover:bg-gray-700 p-2 rounded-lg text-gray-400 hover:text-white transition-colors"
                 >
-                    {sidebarOpen ? '←' : '→'}
+                    {sidebarOpen ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}
                 </button>
             </aside>
 
@@ -71,13 +78,14 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                         <div className="flex items-center space-x-4">
                             <div className="text-right">
                                 <p className="text-sm text-gray-600">Selamat datang,</p>
-                                <p className="text-sm font-semibold text-gray-900">{userEmail}</p>
+                                <p className="text-sm font-semibold text-gray-900">{currentUser?.email}</p>
                             </div>
                             <button
                                 onClick={handleLogout}
-                                className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+                                className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center space-x-2"
                             >
-                                Keluar
+                                <LogOut size={16} />
+                                <span>Keluar</span>
                             </button>
                         </div>
                     </div>

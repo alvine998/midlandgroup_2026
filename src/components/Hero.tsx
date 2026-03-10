@@ -1,3 +1,5 @@
+import { ChevronDown } from 'lucide-react';
+
 export default function Hero() {
     return (
         <section id="home" className="relative h-screen flex items-center justify-center overflow-hidden">
@@ -8,7 +10,7 @@ export default function Hero() {
                     alt="Luxury Property Development"
                     className="w-full h-full object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-transparent"></div>
+                <div className="absolute inset-0 bg-linear-to-r from-black/70 via-black/50 to-transparent"></div>
             </div>
 
             {/* Content */}
@@ -16,7 +18,7 @@ export default function Hero() {
                 <div className="max-w-3xl">
                     <h1 className="text-5xl md:text-7xl font-bold mb-6 animate-fade-in">
                         Building Your
-                        <span className="block bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">
+                        <span className="block bg-linear-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">
                             Dream Home
                         </span>
                     </h1>
@@ -26,7 +28,7 @@ export default function Hero() {
                     <div className="flex flex-col sm:flex-row gap-4">
                         <a
                             href="#projects"
-                            className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-8 py-4 rounded-full text-lg font-semibold hover:shadow-2xl transform hover:-translate-y-1 transition-all duration-300 text-center"
+                            className="bg-linear-to-r from-emerald-600 to-teal-600 text-white px-8 py-4 rounded-full text-lg font-semibold hover:shadow-2xl transform hover:-translate-y-1 transition-all duration-300 text-center"
                         >
                             Explore Projects
                         </a>
@@ -42,9 +44,7 @@ export default function Hero() {
 
             {/* Scroll Indicator */}
             <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-10 animate-bounce">
-                <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-                </svg>
+                <ChevronDown className="w-8 h-8 text-white" />
             </div>
         </section>
     );
